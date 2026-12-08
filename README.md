@@ -147,6 +147,8 @@ The inputs, the outputs and how each tool behaves are in [docs/tools.md](docs/to
 
 ## Paying & team access
 
+[![Checked by Settled: seller record](https://settled.tools/badge/seller/0xb8e9d0a6307368d10d4d89d79df838e342ccc141.svg)](https://settled.tools/s/0xb8e9d0a6307368d10d4d89d79df838e342ccc141)
+
 Current control state is free on the web and over MCP. The two paid tools (`get_control_evidence`
 and `get_change_records`) and the HTTP API (`subject/v1`, `record/v1`) are paid per call in USDC
 on Base using the [x402](https://www.x402.org/) protocol — no account required. If a call carries

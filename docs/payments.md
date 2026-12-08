@@ -1,5 +1,7 @@
 # Paying for the evidence
 
+[![Checked by Settled: seller record](https://settled.tools/badge/seller/0xb8e9d0a6307368d10d4d89d79df838e342ccc141.svg)](https://settled.tools/s/0xb8e9d0a6307368d10d4d89d79df838e342ccc141)
+
 `get_control_evidence` and `get_change_records` are paid per call, in USDC on Base. Payment uses
 [x402's MCP transport](https://github.com/x402-foundation/x402/blob/main/specs/transports-v2/mcp.md).
 There is no account and no API key.
@@ -24,18 +26,15 @@ answered.
 ## Paying from an assistant today
 
 Claude and ChatGPT do not pay x402 tool calls themselves. To buy the same answer, use a wallet
-tool on the HTTP route, `GET https://control.ampdat.com/v1/ethereum/<address>`. Two options:
+tool on the HTTP route, `GET https://control.ampdat.com/v1/ethereum/<address>`:
 
-- **Coinbase's payments MCP server,** for Claude Desktop, Claude Code and other stdio clients:
-  `npx @coinbase/payments-mcp`. It makes an x402 request to a URL and pays it in USDC on Base.
-- **Coinbase's wallet CLI:**
-
-  ```bash
-  npx awal@latest x402 pay https://control.ampdat.com/v1/ethereum/<address>
-  ```
-
-An agent built on the x402 SDKs (for example `@x402/mcp` or the Python `x402` package) can pay
-the MCP tool directly.
+- **Coinbase Wallet MCP** (`https://wallet-mcp.coinbase.com`; skill:
+  `npx skills add coinbase/agents --skill wallet-mcp`) — replaces Coinbase's retired
+  `payments-mcp` and `awal` CLI. It connects to Claude, ChatGPT, Cursor, Codex, and Claude Code
+  and pays x402 HTTP endpoints in USDC on Base (`probe_x402_response`, `initiate_x402_request`,
+  `complete_x402_request`).
+- An agent built on the x402 SDKs (for example `@x402/mcp`, `@x402/fetch`, or the Python `x402`
+  package) can pay the HTTP route or MCP tool directly.
 
 The `check-control` skill tells an assistant to state the price and ask the user before
 paying, and never to pay on its own initiative.
