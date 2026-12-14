@@ -25,8 +25,8 @@ annotated `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`
 - **Malformed arguments.** These return an error that names the argument.
 - **Result size.** A free result is 1 to 5 KB. The full evidence answer can pass 50 KB; use
   `sections` to ask for only part of it.
-- **As of a block.** Each answer is true at its `as_of` block, which is a few minutes behind the
-  chain head.
+- **As of a block.** Each answer is true at its `as_of` block, which is up to about 30 minutes
+  behind the chain head.
 - **Records do not change.** `observed_status` is a record's status when it was first observed,
   and a record never changes after that. So a cap that was submitted stays `pending` in its
   record even after it is accepted or revoked. For what is pending now, use the `pending` list

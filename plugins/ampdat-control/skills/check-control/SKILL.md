@@ -159,7 +159,7 @@ change, so trust the tool list you are given over this page). The two fit togeth
 `morpho_get_vault` (selector `<chainId>:<vaultAddress>`) also returns owner, curator, guardian
 and timelock addresses. Ampdat Control adds what those addresses are, what is queued and who can
 stop it. If the two disagree, report both with their block or time and do not pick one: Ampdat
-Control's answer is as of `as_of.block`, a few minutes behind the chain head.
+Control's answer is as of `as_of.block`, up to about 30 minutes behind the chain head.
 
 ## Do not
 

@@ -64,8 +64,8 @@ Anyone can read a contract over RPC. What makes this an answer:
   Compound v3 and for samples of Morpho vaults: the holders named could make the call, the other
   accounts tried were refused, and a queued change failed one second before the time given and
   opened at it. The stablecoins and Safes are not yet tested this way.
-- **As of a block.** Events are read about every 10 minutes, and every answer gives the block it
-  is as of. What kind of account a holder is gets re-read less often, usually daily.
+- **As of a block.** Events are read about every 30 minutes, and every answer gives the block it
+  is as of. What kind of account a holder is gets re-read less often, usually weekly.
 
 ### What it does not see
 
