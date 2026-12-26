@@ -11,7 +11,7 @@
     {
       "name": "ampdat-control",
       "source": "./plugins/ampdat-control",
-      "description": "A title search for DeFi: deterministic control checks and audit trails before you—or your agent—deposit. MCP server and pre-deposit skill for Morpho vaults, Compound v3, Safes and six stablecoins."
+      "description": "A title search for DeFi: deterministic control checks and audit trails before you—or your agent—deposit. MCP server and pre-deposit skill for Morpho vaults, Safes (incl. Zodiac modules and guards) and stablecoins on Ethereum and Base."
     }
   ]
 }

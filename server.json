@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.ampdat/control",
   "title": "Ampdat Control",
-  "description": "A title search for DeFi: deterministic control checks & audit trails (Morpho, Compound v3, Safes).",
+  "description": "A title search for DeFi: control checks for Morpho vaults, Safes & stablecoins (Ethereum, Base).",
   "version": "1.1.2",
   "websiteUrl": "https://control.ampdat.com",
   "remotes": [

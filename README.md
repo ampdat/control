@@ -2,11 +2,13 @@
 
 **A title search for DeFi: deterministic control checks and audit trails before you—or your agent—deposit.**
 
-Ampdat Control reads Ethereum mainnet and answers, for every covered contract:
+Ampdat Control reads **Ethereum mainnet (`eip155:1`)** and **Base mainnet (`eip155:8453`)** and
+answers, for every covered contract:
 
-- who holds each role (a vault's owner, curator, guardian and allocators; a lending market's
-  governor and pause guardian; a coin's minters and freezers; a Safe's owners) and what that
-  holder is: a single key, a Safe and its threshold, a DAO, or a known contract;
+- who holds each role (a Morpho vault's owner, curator, guardian or sentinels, and allocators; a
+  Safe's owners, Zodiac modules and policy guards; a stablecoin's minters, pausers and freezers)
+  and what that holder is: a single key, a Safe and its threshold, a Zodiac Roles/Delay module, a
+  DAO, or a known contract;
 - how much notice each kind of change gives (the timelock), and who can revoke it while it waits;
 - the changes queued in the contracts it reads, and when each can take effect.
 
@@ -15,24 +17,25 @@ runtime loop. Use it as a pre-deposit guardrail, a block-pinned audit receipt (`
 `record/v1`), or a feed for custody drift while holding. Not a rating: it gives no safety score
 and no investment advice, and it never prepares, signs or sends a transaction.
 
-Coverage is on Ethereum mainnet:
+Coverage spans Ethereum (`eip155:1`) and Base (`eip155:8453`):
 
-- every Morpho vault (MetaMorpho v1.0 and v1.1, and Morpho Vaults V2);
-- Compound v3's six lending markets and the governance they share (the vote, the Timelock and
-  its queue);
-- many of the Safes that hold those contracts' roles;
-- six stablecoins and their admin contracts: USDC, USDT, USDS, DAI, PYUSD and USD1.
+- Morpho vaults (MetaMorpho v1.0 and v1.1, and Morpho Vaults V2);
+- the Safe multisigs (including Zodiac Roles/Delay modules and policy guards) that hold those
+  vaults' roles;
+- underlying stablecoins and their admin contracts: USDC, USDT, USDS, DAI, PYUSD and USD1 on
+  Ethereum, and USDC on Base.
 
-These are one picture, not four products. A vault's answer names the Safe that holds each role
-and the coin the vault is denominated in, a market's names its governance, its guardian Safe and
-the coins it holds, and each covered one has an answer of its own.
+For Base, coverage is **L2 contract-level governance only**: OP-Stack L1 rollup, bridge, and
+sequencer upgrade authorities on Ethereum L1 are outside v1 scope.
+
+These are one picture, not separate products. A vault's answer names the Safe that holds each
+role and the stablecoin the vault is denominated in, and each covered one has an answer of its
+own (web pages at `/ethereum/{address}` and `/base/{address}`; API routes at
+`/v1/ethereum/{address}`, `/v1/base/{address}`, and `/v1/records?chain=ethereum|base`; and an
+optional `chain` parameter on all MCP tools).
 
 The `get_coverage` tool and `GET /v1/coverage` list every covered family, with how many contracts
 each has.
-
-Next are Aave v3 and SparkLend. They are not covered yet, and an address of theirs answers as
-any uncovered address does. They will arrive as Compound v3 did: in the same routes and the same
-schemas, with a market's governance as a covered contract of its own.
 
 This repository holds the documentation, the MCP Registry metadata, and a Claude Code plugin with
 the `check-control` skill. The service itself is operated by Ampdat LLC and is not open
@@ -46,9 +49,8 @@ Anyone can read a contract over RPC. What makes this an answer:
   - *Morpho vaults:* each version was recompiled from published source and matched to the
     deployed bytecode, apart from values set in the constructor. A new vault is accepted because
     that version's factory created it.
-  - *Compound v3:* each market's implementation must match a build recompiled the same way. The
-    proxies, factories and governance contracts are pinned by code hash, not recompiled.
-  - *Safes:* the proxy and the code it runs are each compared with recompiled builds.
+  - *Safes:* the proxy and the code it runs are each compared with recompiled builds. Zodiac
+    modules and policy guards attached to a Safe are decoded and traversed on chain.
   - *Stablecoins:* the contracts and their implementations are pinned by code hash, not
     recompiled. Their rules were read from source verified by others, such as Etherscan.
 
@@ -57,13 +59,13 @@ Anyone can read a contract over RPC. What makes this an answer:
 - **From the chain.** No LLM in the runtime loop: roles, timelocks and queued changes are derived
   by a deterministic state machine replayed from on-chain events and state, not from anyone's
   summary or API. What each refresh reads is kept, so an answer can be rebuilt.
-- **Checked.** What is derived is compared with the contracts' own getters. For Compound v3 and
-  the stablecoins, key values are compared at each refresh and any difference is in the answer.
-  For vaults and Safes, the comparison is made at audits.
+- **Checked.** What is derived is compared with the contracts' own getters. For the stablecoins,
+  key values are compared at each refresh and any difference is in the answer. For vaults and
+  Safes, the comparison is made at audits.
 - **Played forward.** On a fork of mainnet, the main permissions and timelocks were tested for
-  Compound v3 and for samples of Morpho vaults: the holders named could make the call, the other
-  accounts tried were refused, and a queued change failed one second before the time given and
-  opened at it. The stablecoins and Safes are not yet tested this way.
+  samples of Morpho vaults: the holders named could make the call, the other accounts tried were
+  refused, and a queued change failed one second before the time given and opened at it. The
+  stablecoins and Safes are not yet tested this way.
 - **As of a block.** Events are read about every 30 minutes, and every answer gives the block it
   is as of. What kind of account a holder is gets re-read less often, usually weekly.
 
@@ -161,9 +163,10 @@ yield copilots and observability rails), email <info@ampdat.com>.
 ## The skill
 
 [`check-control`](plugins/ampdat-control/skills/check-control/SKILL.md) tells an
-assistant or agent harness to check who controls a Morpho vault or a Compound v3 market before a
+assistant or agent harness to check who controls a Morpho vault on Ethereum or Base before a
 deposit, without being asked. It also
-covers questions about who controls a stablecoin or a Safe. It tells the assistant how to report
+covers questions about who controls a stablecoin or a Safe (including Zodiac modules and guards).
+It tells the assistant how to report
 the answer, and what it must never say. It works alongside
 Morpho's own MCP server (`https://mcp.morpho.org/`).
 

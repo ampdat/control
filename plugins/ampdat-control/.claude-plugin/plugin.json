@@ -1,7 +1,7 @@
 {
   "name": "ampdat-control",
   "version": "1.1.2",
-  "description": "A title search for DeFi: deterministic control checks and audit trails before you—or your agent—deposit. Role holders, timelocks and queued changes for Morpho vaults, Compound v3, Safes and six stablecoins on Ethereum. Not a rating.",
+  "description": "A title search for DeFi: deterministic control checks and audit trails before you—or your agent—deposit. Role holders, timelocks and queued changes for Morpho vaults, Safes (incl. Zodiac modules and guards) and stablecoins on Ethereum and Base. Not a rating.",
   "author": {
     "name": "Ampdat LLC",
     "url": "https://control.ampdat.com"
@@ -10,8 +10,7 @@
   "keywords": [
     "defi",
     "morpho",
-    "compound",
-    "lending",
+    "base",
     "vault",
     "stablecoin",
     "safe",

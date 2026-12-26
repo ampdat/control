@@ -26,7 +26,8 @@ answered.
 ## Paying from an assistant today
 
 Claude and ChatGPT do not pay x402 tool calls themselves. To buy the same answer, use a wallet
-tool on the HTTP route, `GET https://control.ampdat.com/v1/ethereum/<address>`:
+tool on the HTTP route, `GET https://control.ampdat.com/v1/ethereum/<address>` (or
+`GET https://control.ampdat.com/v1/base/<address>` for Base):
 
 - **Coinbase Wallet MCP** (`https://wallet-mcp.coinbase.com`; skill:
   `npx skills add coinbase/agents --skill wallet-mcp`) — replaces Coinbase's retired

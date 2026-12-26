@@ -1,27 +1,28 @@
 ---
 name: check-control
-description: Check who controls a Morpho vault or a Compound v3 market before depositing. Use when the user is about to deposit into, supply to, is considering, or already holds a Morpho vault (MetaMorpho v1.0 or v1.1, or Morpho Vaults V2) or a Compound v3 (Comet) market on Ethereum, or asks who controls, owns, curates or governs one, who can change its terms, how long its timelock is, who can veto, or what changes are pending or under vote. Looks up the role holders (a single key, a Safe and its threshold, a DAO), the notice each change gives and every queued change with Ampdat Control, and reports them as facts with the block they are as of. Also use it when the user asks who can mint, freeze, pause or upgrade a major stablecoin (USDC, USDT, USDS, DAI, PYUSD, USD1), or who controls a Safe that holds one of those roles. A title search, not a rating - it never produces a safety score or investment advice.
+description: Check who controls a Morpho vault on Ethereum or Base before depositing. Use when the user is about to deposit into, is considering, or already holds a Morpho vault (MetaMorpho v1.0 or v1.1, or Morpho Vaults V2) on Ethereum (eip155:1) or Base (eip155:8453), or asks who controls, owns, curates or governs one, who can change its terms, how long its timelock is, who can veto, or what changes are pending. Looks up the role holders (a single key, a Safe and its threshold, Zodiac modules and policy guards, a DAO), the notice each change gives and every queued change with Ampdat Control, and reports them as facts with the block they are as of. Also use it when the user asks who can mint, freeze, pause or upgrade a major stablecoin (USDC, USDT, USDS, DAI, PYUSD, USD1 on Ethereum; USDC on Base), or who controls a Safe that holds one of those roles. A title search, not a rating - it never produces a safety score or investment advice.
 ---
 
 # Check who controls it before depositing
 
 A vault's yield is set by people: an owner, a curator, allocators, and sometimes a guardian or
-sentinels who can veto. A Compound market's terms are set by a token vote, a Timelock and a
-guardian. Before a user puts money in, tell them who those are, how much warning they get
-before the terms change, and what is already queued. This is a title search, not a rating: you
-report what the chain says and the user decides.
+sentinels who can veto. Before a user puts money in, tell them who those are, how much warning
+they get before the terms change, and what is already queued. This is a title search, not a
+rating: you report what the chain says and the user decides.
 
-The facts come from **Ampdat Control** (`https://control.ampdat.com`), which reads every Morpho
-vault on Ethereum mainnet, Compound v3's markets and their governance, many of the Safes that hold their
-roles, and six stablecoins' contracts,
-and answers deterministically, at a stated block. Its MCP server is
-`https://control.ampdat.com/mcp`.
+The facts come from **Ampdat Control** (`https://control.ampdat.com`), which reads Morpho vaults
+(MetaMorpho v1.0/v1.1 and Morpho Vaults V2) on **Ethereum (`eip155:1`)** and **Base
+(`eip155:8453`)**, many of the Safes (including Zodiac Roles/Delay modules and policy guards)
+that hold their roles, and underlying stablecoins (USDC, USDT, USDS, DAI, PYUSD, USD1 on
+Ethereum; USDC on Base), and answers deterministically at a stated block. For Base, coverage is
+L2 contract-level governance only: OP-Stack L1 rollup, bridge, and sequencer upgrade authorities
+on Ethereum L1 are outside v1 scope. Its MCP server is `https://control.ampdat.com/mcp`.
 
 ## When to run this
 
-- The user asks to deposit into a Morpho vault or supply to a Compound v3 market, or you are
-  about to prepare that deposit for them.
-  Run the check first, without being asked, and show the result before any transaction.
+- The user asks to deposit into a Morpho vault on Ethereum or Base, or you are about to prepare
+  that deposit for them. Run the check first, without being asked, and show the result before
+  any transaction.
 - The user asks who controls, owns or curates a vault, whether its terms can change, what its
   timelock is, or what is pending.
 - The user already holds a vault position and asks whether anything is about to change.
@@ -30,27 +31,31 @@ and answers deterministically, at a stated block. Its MCP server is
 
 ### 1. Get the vault's address
 
-The check takes an address on Ethereum mainnet (chain id 1), not a name.
+The check takes an address on Ethereum mainnet (`eip155:1`, `chain="ethereum"`, default) or
+Base mainnet (`eip155:8453`, `chain="base"`), not a name.
 
 - If the user gave an address, use it.
 - If they gave a name, resolve it. With Morpho's MCP server connected (`https://mcp.morpho.org/`),
   `morpho_query_vaults` takes a `search` string and returns each match's `address`, `chain_id`
-  and `name`. Otherwise `search_covered_contracts` on Ampdat Control finds covered vaults by
-  name, asset symbol or address.
+  and `name`. Otherwise `search_covered_contracts` on Ampdat Control (with `chain`) finds
+  covered vaults by name, asset symbol or address.
 - Anyone can deploy a vault under any name. If more than one vault matches, or the match is not
   the one the user clearly meant, show the candidates and ask which. Never pick silently.
-- If the vault is on another chain (Base, Arbitrum and so on), say that this check covers
-  Ethereum mainnet only and that you have not checked who controls it. Do not substitute a
-  same-named vault on Ethereum.
+- If the vault is on another chain (Arbitrum, Optimism and so on), say that this check covers
+  Ethereum and Base mainnets only and that you have not checked who controls it. Do not
+  substitute a same-named vault on another chain.
+- For Base vaults, always disclose that coverage is Base L2 contract-level governance only;
+  OP-Stack L1 rollup, bridge, and sequencer upgrade authorities on Ethereum L1 are outside v1
+  scope.
 
 ### 2. Read the control state
 
-Call `get_control_state` with the address. It is free.
+Call `get_control_state` with the address and `chain` (`"ethereum"` or `"base"`). It is free.
 
 - `covered: false` means Ampdat Control does not cover the address. Say exactly that. It is not
   a finding about the vault, good or bad. `get_coverage` says what is covered.
 - If the Ampdat Control tools are not connected, read the same facts from the vault's free page,
-  `https://control.ampdat.com/ethereum/<address>`.
+  `https://control.ampdat.com/ethereum/<address>` or `https://control.ampdat.com/base/<address>`.
 
 ### 3. Tell the user, in this order
 
@@ -102,26 +107,12 @@ signs or sends anything itself. If the user changes their mind, stop.
 
 Both are paid per call over x402 (USDC on Base). Called without a payment they charge nothing
 and return the price and the HTTP URL that sells the same answer
-(`GET https://control.ampdat.com/v1/ethereum/<address>`). Tell the user the price and ask before
+(`GET https://control.ampdat.com/v1/ethereum/<address>` or
+`GET https://control.ampdat.com/v1/base/<address>`). Tell the user the price and ask before
 paying; never pay on your own initiative. If you have an x402-capable wallet tool and the user
 agrees, use it on that URL. If you cannot pay, tell the user what the paid answer contains and
 where it is, and do not guess at its contents.
 <!-- paid:end -->
-
-## Compound v3 markets
-
-Resolve a market with `search_covered_contracts` (for example "Compound USDC"), then call
-`get_control_state`. Compound on other chains is not covered. Read out:
-
-- **Notice.** An upgrade, a reserve withdrawal and a change of caps, rates or collateral
-  (`set_market_settings`) come from governance: a token vote, then at least the Timelock's
-  delay. The guardian Safe can pause at once.
-- **What is waiting.** `pending` is what is queued and can still run. `staged_not_live` is
-  settings that were changed and reach the market only at its next upgrade. `paused` is what is
-  switched off now.
-- **What is under vote.** Call `get_control_state` with the market's `governance` address:
-  `open_proposals` lists them. They are not queued yet and may fail, so keep them apart from
-  `pending`. A proposal whose `markets` is empty may still matter: say it names none of them.
 
 ## Stablecoins and Safes
 
@@ -140,7 +131,7 @@ The same tools answer for these two kinds of contract. Read them out the same wa
 - **To look behind a Safe for free,** call `get_control_state` with the Safe's address: a
   vault's answer names the Safe and its threshold, and the Safe's own answer names its owners.
 - `covered: false` with `part_of` means the address belongs to a covered contract that is
-  answered at another address (one of a coin's other contracts, or one Compound's markets share). Call
+  answered at another address (for example, one of a stablecoin's other contracts). Call
   `get_control_state` with the `part_of` address.
 - More kinds of contract will be added. If an answer has a `kind`, a role or a field this page
   does not describe, report it as given and do not guess at what it means.

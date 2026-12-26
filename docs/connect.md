@@ -56,5 +56,9 @@ npx @modelcontextprotocol/inspector --cli https://control.ampdat.com/mcp --trans
 
 ## Without MCP
 
-Every covered contract has a free page for people at `https://control.ampdat.com/ethereum/<address>`. The
-same facts are available over HTTP; see [api.md](api.md).
+Every covered contract has a free page for people at
+`https://control.ampdat.com/ethereum/<address>` or `https://control.ampdat.com/base/<address>`.
+All MCP tools accept an optional `chain` parameter (`"ethereum"`, default, or `"base"`). For Base,
+coverage is L2 contract-level governance only; OP-Stack L1 rollup, bridge, and sequencer upgrade
+authorities on Ethereum L1 are outside v1 scope. The same facts are available over HTTP; see
+[api.md](api.md).
