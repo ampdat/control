@@ -6,7 +6,7 @@ JSON response, there is no session id, and there is no server-to-client stream.
 | Endpoint | Tools | Use it for |
 | --- | --- | --- |
 | `https://control.ampdat.com/mcp` | all five | Claude, Claude Code, any MCP client |
-| `https://control.ampdat.com/free/mcp` | the three free tools | ChatGPT, or any client that should never see a price |
+| `https://control.ampdat.com/free/mcp` | the four free tools | ChatGPT, or any client that should never see a price |
 
 The free endpoint's descriptions, instructions and results never mention a price or a purchase.
 

@@ -13,9 +13,9 @@ answers, for every covered contract:
 - the changes queued in the contracts it reads, and when each can take effect.
 
 Every answer is a deterministic fact read from the chain at a stated block, with no LLM in the
-runtime loop. Use it as a pre-deposit guardrail, a block-pinned audit receipt (`subject/v1`,
-`record/v1`), or a feed for custody drift while holding. Not a rating: it gives no safety score
-and no investment advice, and it never prepares, signs or sends a transaction.
+runtime loop. Use it as a pre-deposit guardrail, a block-pinned audit receipt (`subject/v2`,
+`paths/v2`, `record/v2`), or a feed for custody drift while holding. Not a rating: it gives no
+safety score and no investment advice, and it never prepares, signs or sends a transaction.
 
 Coverage spans Ethereum (`eip155:1`) and Base (`eip155:8453`):
 
@@ -30,11 +30,13 @@ sequencer upgrade authorities on Ethereum L1 are outside v1 scope.
 
 These are one picture, not separate products. A vault's answer names the Safe that holds each
 role and the stablecoin the vault is denominated in, and each covered one has an answer of its
-own (web pages at `/ethereum/{address}` and `/base/{address}`; API routes at
-`/v1/ethereum/{address}`, `/v1/base/{address}`, and `/v1/records?chain=ethereum|base`; and an
-optional `chain` parameter on all MCP tools).
+own (web pages at `/ethereum/{address}` and `/base/{address}`; `v2` API routes at
+`/v2/chains/{chain}/subjects/{address}`, `/v2/chains/{chain}/subjects/{address}/paths`,
+`/v2/coverage`, `/v2/records`, and `CC-BY-4.0` CSV snapshots at `/snapshots/{chain}/*`; deprecated
+`v1` routes remain available at `/v1/ethereum/{address}`, `/v1/base/{address}`, and `/v1/records`;
+and an optional `chain` parameter on all MCP tools).
 
-The `get_coverage` tool and `GET /v1/coverage` list every covered family, with how many contracts
+The `get_coverage` tool and `GET /v2/coverage` list every covered family, with how many contracts
 each has.
 
 This repository holds the documentation, the MCP Registry metadata, and a Claude Code plugin with
@@ -105,8 +107,8 @@ The MCP server is remote: there is nothing to install, and no sign-in.
 
 | Endpoint | Tools |
 | --- | --- |
-| `https://control.ampdat.com/mcp` | three free tools and two paid ones |
-| `https://control.ampdat.com/free/mcp` | the three free tools only |
+| `https://control.ampdat.com/mcp` | four free tools and one paid one (`get_change_records`) |
+| `https://control.ampdat.com/free/mcp` | the four free tools only |
 
 **Claude (web, desktop, mobile):** Settings, Connectors, Add custom connector. Use the URL
 `https://control.ampdat.com/mcp` and leave the OAuth fields empty.
@@ -142,7 +144,7 @@ More clients, including the Python SDK and MCP Inspector, are covered in
 | `get_coverage` | free | what is covered, and whether one address is |
 | `search_covered_contracts` | free | a covered contract's address from its name, asset symbol or part of its address |
 | `get_control_state` | free | who holds each role and what that holder is, the notice each change gives, and what is pending |
-| `get_control_evidence` | paid | the full evidence-backed answer: the control chain as far as it is followed, exact caps and queues, and the transaction and log behind each pending change |
+| `get_control_evidence` | free | the full evidence-backed answer: the control chain as far as it is followed, exact caps and queues, and the transaction and log behind each pending change |
 | `get_change_records` | paid | one contract's change history, or the feed across all covered contracts |
 
 The inputs, the outputs and how each tool behaves are in [docs/tools.md](docs/tools.md).
@@ -151,14 +153,16 @@ The inputs, the outputs and how each tool behaves are in [docs/tools.md](docs/to
 
 [![Checked by Settled: seller record](https://settled.tools/badge/seller/0xb8e9d0a6307368d10d4d89d79df838e342ccc141.svg)](https://settled.tools/s/0xb8e9d0a6307368d10d4d89d79df838e342ccc141)
 
-Current control state is free on the web and over MCP. The two paid tools (`get_control_evidence`
-and `get_change_records`) and the HTTP API (`subject/v1`, `record/v1`) are paid per call in USDC
-on Base using the [x402](https://www.x402.org/) protocol — no account required. If a call carries
-no payment, nothing is charged: it returns the price and the HTTP URL that sells the same answer.
+Current control state, full evidence-backed state (`get_control_evidence`), and `CC-BY-4.0`
+CSV snapshots are free on the web, REST, and MCP. Historical change records and the live delta
+feed (`get_change_records`, `GET /v2/records`, `GET /v2/chains/{chain}/subjects/{address}/records`)
+are paid per page (up to 100 records) in USDC on Base using the
+[x402](https://www.x402.org/) protocol — no account required. If a call carries no payment,
+nothing is charged: it returns the price and the HTTP URL that sells the same answer.
 [docs/payments.md](docs/payments.md) explains how to pay from an assistant today.
 
-For API keys, watchlists, alert webhooks, or custom integrations (for allocators, risk teams,
-yield copilots and observability rails), email <info@ampdat.com>.
+For API keys or custom integrations (for allocators, risk teams, yield copilots and
+observability rails), email <info@ampdat.com>.
 
 ## The skill
 

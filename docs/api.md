@@ -1,9 +1,10 @@
 # The HTTP API
 
-The MCP tools are a second way in to the same answers. Over HTTP, the free routes are pages and
-metadata. The paid routes use [x402](https://www.x402.org/): a request without a payment gets
-`402 Payment Required` with the price. Every paid route answers or refuses (400, 404 or 503)
-before any payment is asked for.
+The MCP tools are a second way in to the same answers. Over HTTP, free routes cover web pages,
+`v2` current-state JSON, `CC-BY-4.0` CSV snapshots, and metadata. Paid routes cover historical
+change records and the live delta feed using [x402](https://www.x402.org/): a request without a
+payment gets `402 Payment Required` with the price. Every paid route answers or refuses (400, 404
+or 503) before any payment is asked for.
 
 | Route | Returns | Price |
 | --- | --- | --- |
@@ -13,9 +14,14 @@ before any payment is asked for.
 | `GET /llms.txt` | what the service is and the free ways in, for an assistant | free |
 | `GET /v1/coverage` | the covered families; every situation id a record can carry, each with `recognised`; the schemas, whether they are frozen and which parts are still provisional; an example address of each kind of contract; `chains` when Base is loaded | free |
 | `GET /v1/schemas/{id}` | a published JSON schema (below) | free |
-| `GET /v1/ethereum/{address}`, `GET /v1/base/{address}` | the subject envelope: what the contract is, its state, who controls it, and its recent and pending records | paid |
-| `GET /v1/ethereum/{address}/records`, `GET /v1/base/{address}/records` | that contract's records, oldest first (query: `since`, `kind`, `observed_status`, `limit`, `cursor`) | paid |
-| `GET /v1/records` | the feed across contracts (query: `chain=ethereum\|base`, `since`, `family`, `kind`, `observed_status`, `limit`, `cursor`) | paid |
+| `GET /v1/ethereum/{address}`, `GET /v1/base/{address}` | the subject envelope: what the contract is, its state, who controls it, and its recent and pending records (`Deprecation: true`) | free |
+| `GET /v1/ethereum/{address}/records`, `GET /v1/base/{address}/records` | that contract's records, oldest first (query: `since`, `kind`, `observed_status`, `limit` 1–100, `cursor`; `Deprecation: true`) | paid |
+| `GET /v1/records` | the feed across contracts (query: `chain=ethereum\|base`, `since`, `family`, `kind`, `observed_status`, `limit` 1–100, `cursor`; `Deprecation: true`) | paid |
+| `GET /v2/coverage` | coverage summary for `v2` routes and open CSV snapshots across Ethereum and Base | free |
+| `GET /v2/schemas/{id}` | a published `v2` JSON schema (`subject/v2`, `control/v2`, `paths/v2`, `record/v2`) | free |
+| `GET /snapshots/{chain}/{file}` | `CC-BY-4.0` flat CSV snapshots (`manifest.json`, `subjects.csv`, `control-paths.csv`, `pending.csv`) for `ethereum` or `base` | free |
+| `GET /v2/chains/{chain}/subjects/{address}`, `GET /v2/chains/{chain}/subjects/{address}/paths` | current control state (`subject/v2`) and compact paths (`paths/v2`) | free |
+| `GET /v2/chains/{chain}/subjects/{address}/records`, `GET /v2/chains/{chain}/records`, `GET /v2/records` | verified `record/v2` change history and cross-chain feed (query: `chain`, `since`, `family`, `kind`, `observed_status`, `limit` 1–100, `cursor`) | paid |
 
 All routes are on `https://control.ampdat.com`. The OpenAPI document is at `/openapi.json`. For
 Base (`eip155:8453`), coverage is **L2 contract-level governance only**; OP-Stack L1 rollup,
@@ -43,11 +49,16 @@ record whose situation is not recognised is still published, with the same facts
 
 ## Schemas
 
-Each answer names its schema by id. Fetch a schema from
-`https://control.ampdat.com/v1/schemas/<id>`.
+Each answer names its schema by id. Fetch `v1` schemas from
+`https://control.ampdat.com/v1/schemas/<id>` and `v2` schemas from
+`https://control.ampdat.com/v2/schemas/<id>`.
 
 | Schema | What it describes |
 | --- | --- |
+| `subject/v2` | Lean chain-uniform subject envelope (current state, `control/v2`, pending/recent records) |
+| `control/v2` | Lean control graph with Zodiac Roles v2 scopes/conditions, `guard_registry`, and `unresolved[]` |
+| `paths/v2` | Compact resolved execution paths, `effective_delays_s`, `abdicated`, and guard registries |
+| `record/v2` | Lean change record for `v2` history and cross-chain feed endpoints |
 | `record/v1` | One change seen on chain: its before and after values, when it takes effect, who may execute and revoke it, and the evidence it rests on |
 | `subject/v1` | The envelope for one address: what it is, its state, who controls it, and its recent and pending records |
 | `control/v1` | The control graph around a contract at a block: who holds what, through which Safe, module or DAO |

@@ -12,7 +12,7 @@ scope.
 | `get_coverage` | free | optional `address`, `chain` | the chain; the covered families, with a count for each; the total number of contracts; the block and time the data is at; example addresses; links, including `method` (how answers are made). With `address`, it also says whether that address is covered, and by which family |
 | `search_covered_contracts` | free | `query`; optional `limit` (default 10, max 25), `chain` | covered contracts whose name, asset symbol, family or address contains every word of the query: Morpho vaults, stablecoins and Safes (a Safe has no name, so find it by address). Each match has its address, chain, name, asset, family and page link |
 | `get_control_state` | free | `address`, optional `chain` | a one-paragraph `summary`. `roles`: each role, its holder, and what the holder is (incl. Safe threshold, Zodiac Roles/Delay modules, and policy guards). `powers`: each capability, the roles that hold it, the notice it gives, and who can revoke it. `pending`: each queued change, when it can take effect, and who can revoke it. Also `as_of` (block and time) and the link to the free page. More fields appear where they apply; see "What each kind of contract returns" |
-| `get_control_evidence` | paid | `address`; optional `chain`, `sections` (any of `state`, `control`, `records`) | the full answer for one contract, in the `subject/v1` shape. It is the same answer as `GET /v1/ethereum/{address}` or `GET /v1/base/{address}` |
+| `get_control_evidence` | free | `address`; optional `chain`, `sections` (any of `state`, `control`, `records`) | the full answer for one contract, in the `subject/v1` shape. It is the same answer as `GET /v1/ethereum/{address}` or `GET /v1/base/{address}` |
 | `get_change_records` | paid | optional `address`, `chain`, `since` (a block), `kind`, `observed_status`, `family`, `limit` (default 25, max 100) and `cursor` | a page of change records, plus a `next_cursor`. With `address`, that contract's history; without it, the feed across every covered contract on the selected chain |
 
 ## How the tools behave
@@ -68,18 +68,10 @@ do, and a field that does not apply is absent.
 
 ## Free and paid
 
-Free answers say what is covered, and one contract's current state as its free page states it:
-who holds each role and what that holder is, the notice each change gives, and what is pending
-and who can revoke it. A Safe's own answer is free too, its owners, threshold and modules
-included.
+Free answers say what is covered, one contract's current state (`get_control_state`), and
+its full evidence-backed state (`get_control_evidence`): who holds each role and what that
+holder is, each Safe's owners/modules/guards, exact caps and queues, and the transaction and log
+behind each pending change.
 
-A vault's free answer names each Safe that holds a role and its threshold, not the Safe's
-owners. To see them, call `get_control_state` with the Safe's address.
-
-Paid answers give the whole, with the evidence behind it:
-
-- the control chain followed up to three links in one answer (each Safe's owners, modules and
-  guard, EIP-7702 delegates);
-- the exact state: every market, cap and queue;
-- the record, transaction and log behind each pending change;
-- the history of changes, with who signed each Safe change, and the feed.
+Paid answers (`get_change_records`) cover the change history and the live delta feed across
+covered contracts (up to 100 records per page).

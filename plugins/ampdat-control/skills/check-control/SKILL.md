@@ -93,25 +93,26 @@ Morpho's `morpho_prepare_deposit`, which returns transactions for the user to si
 signs or sends anything itself. If the user changes their mind, stop.
 
 <!-- paid:start -->
-## When the free answer is not enough
+## Free evidence and paid change history
 
-`get_control_state` says what each role holder is. The evidence behind it is the paid answer:
+`get_control_state` and `get_control_evidence` (the full control chain with each Safe's owners,
+modules and guard, EIP-7702 delegates, exact caps and queues, and the transaction and log behind
+every pending change) are **free**, alongside `CC-BY-4.0` CSV snapshots and
+`GET https://control.ampdat.com/v2/chains/<chain>/subjects/<address>/paths`.
 
-- `get_control_evidence`: the control chain as far as it is followed (each Safe's owners, modules
-  and guard, EIP-7702 delegates), the exact caps and queues, and for every pending change the
-  transaction and log it rests on. Use it when the user wants to verify the answer, or is
-  depositing an amount large enough to audit first.
-- `get_change_records`: the contract's history of changes, or the feed across all covered
-  contracts. Use it when the user asks what this curator has changed before, or wants to
-  monitor a position.
+When the user asks what a curator has changed before, or wants to follow changes over time,
+only `get_change_records` is paid (up to 100 records per page):
 
-Both are paid per call over x402 (USDC on Base). Called without a payment they charge nothing
-and return the price and the HTTP URL that sells the same answer
-(`GET https://control.ampdat.com/v1/ethereum/<address>` or
-`GET https://control.ampdat.com/v1/base/<address>`). Tell the user the price and ask before
-paying; never pay on your own initiative. If you have an x402-capable wallet tool and the user
-agrees, use it on that URL. If you cannot pay, tell the user what the paid answer contains and
-where it is, and do not guess at its contents.
+- `get_change_records`: one contract's history of changes, or the live delta feed across all
+  covered contracts.
+
+It is paid per call over x402 (USDC on Base). Called without a payment it charges nothing and
+returns the price and the HTTP URL that sells the same answer
+(`GET https://control.ampdat.com/v2/records` or
+`GET https://control.ampdat.com/v2/chains/<chain>/subjects/<address>/records`). Tell the user
+the price and ask before paying; never pay on your own initiative. If you have an x402-capable
+wallet tool and the user agrees, use it on that URL. If you cannot pay, tell the user what the
+paid answer contains and where it is, and do not guess at its contents.
 <!-- paid:end -->
 
 ## Stablecoins and Safes

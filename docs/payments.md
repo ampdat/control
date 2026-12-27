@@ -2,9 +2,10 @@
 
 [![Checked by Settled: seller record](https://settled.tools/badge/seller/0xb8e9d0a6307368d10d4d89d79df838e342ccc141.svg)](https://settled.tools/s/0xb8e9d0a6307368d10d4d89d79df838e342ccc141)
 
-`get_control_evidence` and `get_change_records` are paid per call, in USDC on Base. Payment uses
+`get_change_records` is paid per call, in USDC on Base. Payment uses
 [x402's MCP transport](https://github.com/x402-foundation/x402/blob/main/specs/transports-v2/mcp.md).
-There is no account and no API key.
+There is no account and no API key. Current control state (`get_control_state`) and full
+evidence-backed control state (`get_control_evidence`) are free.
 
 ## What happens on a paid call
 
@@ -26,8 +27,8 @@ answered.
 ## Paying from an assistant today
 
 Claude and ChatGPT do not pay x402 tool calls themselves. To buy the same answer, use a wallet
-tool on the HTTP route, `GET https://control.ampdat.com/v1/ethereum/<address>` (or
-`GET https://control.ampdat.com/v1/base/<address>` for Base):
+tool on the HTTP route, `GET https://control.ampdat.com/v2/records` (or
+`GET https://control.ampdat.com/v2/chains/<chain>/subjects/<address>/records`):
 
 - **Coinbase Wallet MCP** (`https://wallet-mcp.coinbase.com`; skill:
   `npx skills add coinbase/agents --skill wallet-mcp`) — replaces Coinbase's retired
@@ -46,4 +47,4 @@ The price is set per call and is stated in every payment challenge, which is the
 figure. The MCP tools cost the same as the HTTP routes that sell the same answer.
 
 The HTTP API also gives each wallet a few free calls after Sign-In-With-X (SIWX). The MCP tools
-do not: over MCP, the three free tools are the free tier.
+do not: over MCP, the four free tools are the free tier.
