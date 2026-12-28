@@ -19,7 +19,7 @@ or 503) before any payment is asked for.
 | `GET /v1/records` | the feed across contracts (query: `chain=ethereum\|base`, `since`, `family`, `kind`, `observed_status`, `limit` 1–100, `cursor`; `Deprecation: true`) | paid |
 | `GET /v2/coverage` | coverage summary for `v2` routes and open CSV snapshots across Ethereum and Base | free |
 | `GET /v2/schemas/{id}` | a published `v2` JSON schema (`subject/v2`, `control/v2`, `paths/v2`, `record/v2`) | free |
-| `GET /snapshots/{chain}/{file}` | `CC-BY-4.0` flat CSV snapshots (`manifest.json`, `subjects.csv`, `control-paths.csv`, `pending.csv`) for `ethereum` or `base` | free |
+| `GET /snapshots/{chain}/{file}` | `CC-BY-4.0` flat CSV snapshots (`manifest.json`, `subjects.csv`, `control-paths.csv`, `pending.csv`, `vault-markets.csv`) for `ethereum` or `base` | free |
 | `GET /v2/chains/{chain}/subjects/{address}`, `GET /v2/chains/{chain}/subjects/{address}/paths` | current control state (`subject/v2`) and compact paths (`paths/v2`) | free |
 | `GET /v2/chains/{chain}/subjects/{address}/records`, `GET /v2/chains/{chain}/records`, `GET /v2/records` | verified `record/v2` change history and cross-chain feed (query: `chain`, `since`, `family`, `kind`, `observed_status`, `limit` 1–100, `cursor`) | paid |
 
