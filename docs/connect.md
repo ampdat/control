@@ -36,6 +36,48 @@ Or, inside Claude Code, install the plugin from this repository. It adds both th
 2. Add a connector with the URL `https://control.ampdat.com/free/mcp`.
 3. Choose "No authentication".
 
+## Codex CLI
+
+```bash
+codex mcp add ampdat-control --url https://control.ampdat.com/mcp
+```
+
+Use `https://control.ampdat.com/free/mcp` instead if you want only the four free tools.
+
+## Gemini CLI
+
+```bash
+gemini mcp add --transport http ampdat-control https://control.ampdat.com/mcp
+```
+
+Or add it directly to `~/.gemini/settings.json` (use `/free/mcp` for free tools only):
+
+```json
+{
+  "mcpServers": {
+    "ampdat-control": {
+      "httpUrl": "https://control.ampdat.com/mcp"
+    }
+  }
+}
+```
+
+## Antigravity
+
+Add Ampdat Control to your Antigravity MCP config (`mcp_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "ampdat-control": {
+      "serverUrl": "https://control.ampdat.com/mcp"
+    }
+  }
+}
+```
+
+Use `https://control.ampdat.com/free/mcp` if you want only the four free tools.
+
 ## Python (official SDK, `mcp` 2.x)
 
 ```python
